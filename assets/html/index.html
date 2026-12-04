@@ -1,56 +1,84 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta name="description" content="Jogo da cobrinha Snake, voltada pra relembra os velhos tempos">
-    <meta name="keywords"
-        content="#JogoCobrinha, Jogo da Cobrinha, Snake game, Snake, jogos Antigos, jogo cobrinha do celular nokia">
-    <meta name="author" content="Evandro Andrade CEO da  New Wave Sistemas Digital">
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jogo da Cobrinha</title>
-    <link rel="stylesheet" href="/assets/css/index.css">
-    <link rel="stylesheet" href="/assets/css/home.css">
-    <link rel="stylesheet" href="/assets/css/celulares.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jogo da Cobrinha de Evandro Andrade com modo clássico e poderes do Charisma.">
+    <meta name="author" content="Evandro Andrade">
+    <title>Cobrinha Lunar · Charisma</title>
+    <link rel="stylesheet" href="../css/lunar.css">
 </head>
 <body>
-
-    <!-- Container para áreas de toque -->
-<div class="toque">
-    <!-- Áreas de toque para dispositivos móveis -->
-    <div id="toqueCima" class="toqueCelular"></div>
-    <div id="toqueBaixo" class="toqueCelular"></div>
-    <div id="toqueEsquerda" class="toqueCelular"></div>
-    <div id="toqueDireita" class="toqueCelular"></div>
-</div>
-
-<div class id="game-over-screen" style="display: none;">
-    <button id="restart-button" >Novo Jogo</button> 
-    <button id="back-to-home-button">Voltar Pagina</button>
-    <button id="btnRecordes" onclick="openRecordPage()">Ver Recordes</button>
-    
-  </div>
-  
-<!-- Campo de entrada para o nome do jogador -->
-<!-- HTML para o input de iniciais e botão de salvar -->
-<!-- Campo de entrada para as iniciais e botão de salvar -->
-<!-- Campo de entrada de iniciais -->
-
-
-
-<div class="background-image"></div>
-
-    <!-- Canvas do jogo -->
-    <canvas class="game-stage" id="stage"></canvas>
-    
-
-    <!-- Script do jogo -->
-    
+    <main class="page">
+        <nav aria-label="Navegação">
+            <a href="../../index.html" data-site-link>← Página inicial</a>
+            <button class="link-button" id="records-button" type="button">Recordes</button>
+        </nav>
+        <header class="masthead">
+            <p class="series">CHARISMA · REI SÁBIO DA LUA</p>
+            <h1>Cobrinha <em>Lunar</em></h1>
+            <p>Colete maçãs, revele o poder do orbe e atravesse as ruínas.</p>
+        </header>
+        <div class="layout">
+            <section class="game-card" aria-label="Área da partida">
+                <div class="scorebar">
+                    <div><span>Pontos</span><strong id="score">0</strong></div>
+                    <div><span>Fase</span><strong id="level">1</strong></div>
+                    <div><span>Recorde</span><strong id="best">0</strong></div>
+                </div>
+                <div class="arena">
+                    <canvas id="stage" width="760" height="480" aria-label="Tabuleiro da Cobrinha Lunar"></canvas>
+                    <div class="screen" id="screen">
+                        <div class="screen-content">
+                            <h2 id="screen-title">Escolha seu modo</h2>
+                            <p id="screen-detail">Jogue com os poderes do Charisma ou escolha a partida clássica.</p>
+                            <div class="screen-actions">
+                                <button class="primary" id="start" type="button">Jogar Lunar</button>
+                                <button id="classic" type="button">Jogar Clássico</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="game-footer">
+                    <p id="status" role="status">Pronto para jogar.</p>
+                    <div class="game-tools"><button id="sound" type="button" aria-pressed="false">Som desligado</button><button id="pause" type="button" disabled>Pausar</button></div>
+                </div>
+            </section>
+            <aside class="powers" aria-labelledby="powers-title">
+                <div class="companion">
+                    <div class="moon" aria-hidden="true"></div>
+                    <div id="portrait" class="portrait" role="img" aria-label="Charisma, lobo prateado com capa vermelha"></div>
+                </div>
+                <div class="powers-content">
+                    <div class="label-row"><h2 id="powers-title">Poderes lunares</h2><span id="charges">0 cargas</span></div>
+                    <p id="shield-state">Colete o Orbe Lunar para ganhar 2 cargas.</p>
+                    <button class="power" id="shot" type="button" disabled><span class="sigil">✦</span><span><strong>Disparo lunar</strong><small>Quebra uma pedra à frente</small></span><kbd>Q</kbd></button>
+                    <button class="power" id="shield" type="button" disabled><span class="sigil">◇</span><span><strong>Guarda de Obsidiana</strong><small>Absorve uma colisão</small></span><kbd>E</kbd></button>
+                    <div class="directions" aria-label="Controles de toque">
+                        <button data-direction="up" type="button" aria-label="Para cima">↑</button>
+                        <button data-direction="left" type="button" aria-label="Para a esquerda">←</button>
+                        <button data-direction="down" type="button" aria-label="Para baixo">↓</button>
+                        <button data-direction="right" type="button" aria-label="Para a direita">→</button>
+                    </div>
+                    <p class="keys">Setas ou WASD · Espaço para pausar</p>
+                </div>
+            </aside>
+        </div>
+        <dialog id="records">
+            <div class="label-row"><h2>Recordes</h2><button id="close-records" type="button">Fechar</button></div>
+            <section aria-labelledby="lunar-list-title">
+                <h3 id="lunar-list-title">Lunar</h3><ol id="lunar-list"></ol>
+            </section>
+            <section aria-labelledby="classic-list-title">
+                <h3 id="classic-list-title">Clássico</h3><ol id="classic-list"></ol>
+            </section>
+        </dialog>
+        <footer>Jogo da Cobrinha por Evandro Andrade</footer>
+    </main>
+    <audio id="audio-apple" preload="none" src="../audio/comida.mp3"></audio>
+    <audio id="audio-ended" preload="none" src="../audio/gameover.mp3"></audio>
+    <audio id="audio-level" preload="none" src="../audio/levelup.mp3"></audio>
+    <script src="../js/snake-engine.js" defer></script>
+    <script src="../js/index.js" defer></script>
 </body>
-<script src="/assets/js/index.js" defer></script> <!-- Referencie seu arquivo JS aqui -->
-<script src="/assets/js/responsive.js" defer></script>
-<script src="/assets/js/game.js" defer></script>
-<script src="/assets/js/FullScreen.js" defer></script>
-<script src="/assets/js/listadeRecord.js" defer></script>
-
 </html>

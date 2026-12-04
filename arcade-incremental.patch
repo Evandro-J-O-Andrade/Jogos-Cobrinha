@@ -1,0 +1,518 @@
+diff --git a/assets/css/arcade.css b/assets/css/arcade.css
+new file mode 100644
+index 0000000..b4899f5
+--- /dev/null
++++ b/assets/css/arcade.css
+@@ -0,0 +1,8 @@
++:root{color-scheme:dark;font:16px/1.4 "Trebuchet MS",sans-serif;color:#f9f2fa;background:#100f1d;--line:#49405c;--soft:#bcadcd;--light:#d2b2fa}
++*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 68% 12%,#342142 0,transparent 58%),#100f1d}
++[hidden]{display:none!important}button{font:inherit;color:inherit;background:#292437;border:1px solid var(--line);border-radius:9px;cursor:pointer;padding:.6rem .95rem}button:hover:not(:disabled),button:focus-visible{outline:2px solid #cfa7fd;outline-offset:2px}button:disabled{opacity:.48}
++#hub,#session{max-width:1200px;margin:auto;padding:0 clamp(14px,4vw,56px) 30px}header,.toolbar{display:flex;align-items:center;gap:12px;min-height:72px;border-bottom:1px solid var(--line)}header{justify-content:space-between}.brand,.mark{letter-spacing:.2em;font-weight:bold;font-size:.8rem}.brand b{font-size:1.55rem;vertical-align:middle;color:#d7affe}.mark{color:var(--soft);font-size:.68rem}.intro{display:flex;align-items:center;justify-content:space-between;min-height:210px}.intro h1{font:clamp(3.1rem,7vw,6rem)/1 Georgia,serif;letter-spacing:-.065em;margin:0 0 10px}.intro i{color:var(--light)}.intro p,#help,#comment,.cards small{color:var(--soft)}.moon-stage{width:156px;height:156px;background:radial-gradient(circle,#d6aafe66 0 48%,#cca3ec15 49% 61%,transparent 62%);display:grid;place-items:center}.pet{background:url('../image/charisma-lunar.webp') 0 0 / 300% 100% no-repeat;width:110px;aspect-ratio:192/208;image-rendering:pixelated}.pet[data-pose=cast]{background-position:50% 0}.pet[data-pose=guard]{background-position:100% 0}
++.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.cards button{padding:0;overflow:hidden;text-align:left;background:#1c1827;transition:transform .18s}.cards button:hover{transform:translateY(-3px)}.cards canvas{width:100%;display:block;image-rendering:pixelated}.cards span{display:grid;gap:5px;padding:18px}.cards strong{font:1.65rem Georgia,serif}.cards small{font-size:.84rem}
++.toolbar h2{font:1.6rem Georgia,serif;flex:1;margin:0}.toolbar{margin-bottom:15px}#cabinet{display:grid;grid-template-columns:minmax(0,1fr) 192px;gap:12px;max-width:870px;margin:0 auto}#playfield{position:relative;background:#151324;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center}#display{width:100%;height:auto;max-height:66vh;object-fit:contain;image-rendering:pixelated;touch-action:none}#veil{position:absolute;inset:0;display:grid;place-items:center;background:#110e1dbf;text-align:center;padding:16px}#veil h2{font:2rem Georgia,serif;margin:0}#veil p{max-width:310px}#play{background:#d4b5ed;color:#24152c;font-weight:bold}
++aside{border:1px solid var(--line);border-radius:12px;background:#211a2d;padding:14px}aside .pet{margin:auto}h3{font:1.4rem Georgia,serif;margin:4px 0}#comment,#help{font-size:.8rem;margin:6px 0}dl{margin:14px 0}dl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}dd{margin:0;font-weight:bold;color:#e2c5fa}.touch{display:flex;gap:7px;flex-wrap:wrap}.touch button{min-height:44px;touch-action:none;user-select:none}#snake-host iframe{width:100%;height:max(680px,82vh);border:0;background:#100d16}
++@media(max-width:700px){.cards{grid-template-columns:1fr}.cards button{display:flex;align-items:center}.cards canvas{width:36%}.intro{min-height:155px}.moon-stage{width:105px;height:105px}.pet{width:80px}.cards strong{font-size:1.35rem}.toolbar{flex-wrap:wrap}.toolbar h2{font-size:1.2rem}.toolbar button{font-size:.8rem}#cabinet{grid-template-columns:1fr}#playfield{grid-row:1}.touch{grid-row:2;justify-content:center}aside{display:grid;grid-template-columns:54px 1fr auto;gap:5px 10px;align-items:center}aside .pet{width:52px;grid-row:1/3}aside h3{grid-column:2}#comment{grid-column:2;grid-row:2}aside dl{grid-column:1/-1;display:flex;justify-content:space-between;gap:7px;margin:0}dl div{gap:4px;font-size:.8rem}#pause{grid-column:3;grid-row:1}#help{grid-column:1/-1}#display{max-height:51vh}}
+diff --git a/assets/css/lunar.css b/assets/css/lunar.css
+index 019d279..343a427 100644
+--- a/assets/css/lunar.css
++++ b/assets/css/lunar.css
+@@ -12,7 +12,7 @@ button:disabled { opacity: .46; cursor: default; }
+ button:hover:not(:disabled) { border-color: var(--lavender); }
+ :focus-visible { outline: 2px solid #dcb9ff; outline-offset: 3px; }
+ [hidden] { display: none !important; }
+-.page { width: min(1110px, 100% - 40px); margin: auto; }
++.page { width: min(1440px, 100% - 40px); margin: auto; }
+ nav { display: flex; align-items: center; gap: 16px; justify-content: space-between; min-height: 64px; border-bottom: 1px solid var(--border); }
+ nav a { text-decoration: none; font-size: .85rem; }
+ .link-button { padding: .4rem .7rem; background: transparent; }
+diff --git a/assets/js/arcade-engine.js b/assets/js/arcade-engine.js
+new file mode 100644
+index 0000000..74c116d
+--- /dev/null
++++ b/assets/js/arcade-engine.js
+@@ -0,0 +1,121 @@
++'use strict';
++const LunarArcade = (() => {
++    const shapes = [
++        ['1111'], ['11','11'], ['010','111'], ['011','110'],
++        ['110','011'], ['100','111'], ['001','111']
++    ];
++    const colors = ['','#74ebed','#f6cf74','#ce93f4','#8ce69f','#f695ad','#85a5ef','#eaa379'];
++    function matrix(type) {
++        return shapes[type-1].map(row => Array.from(row, digit => Number(digit)*type));
++    }
++    function nextType(s) {
++        if (!s.bag.length) {
++            s.bag = [1,2,3,4,5,6,7];
++            for (let i=6;i>0;i--) {
++                const j=Math.floor(s.random()*(i+1));
++                [s.bag[i],s.bag[j]]=[s.bag[j],s.bag[i]];
++            }
++        }
++        return s.bag.pop();
++    }
++    function fits(s,m,x,y) {
++        return m.every((row,dy) => row.every((v,dx) => !v || (
++            x+dx>=0 && x+dx<10 && y+dy>=0 && y+dy<20 && !s.board[y+dy][x+dx]
++        )));
++    }
++    function spawn(s) {
++        s.piece=matrix(s.next); s.next=nextType(s);
++        s.x=Math.floor((10-s.piece[0].length)/2); s.y=0;
++        s.ended=!fits(s,s.piece,s.x,s.y);
++    }
++    function blocks(random=Math.random) {
++        const s={board:Array.from({length:20},()=>Array(10).fill(0)),bag:[],random,
++            lines:0,score:0,level:1,clock:0,ended:false,event:''};
++        s.next=nextType(s); spawn(s);
++        return s;
++    }
++    function descend(s) {
++        if (fits(s,s.piece,s.x,s.y+1)) {s.y++;return true;}
++        s.piece.forEach((row,dy)=>row.forEach((v,dx)=>{if(v)s.board[s.y+dy][s.x+dx]=v;}));
++        const kept=s.board.filter(row=>row.includes(0));
++        const lines=20-kept.length;
++        s.board=[...Array.from({length:lines},()=>Array(10).fill(0)),...kept];
++        s.score+=[0,100,300,500,800][lines]*s.level;
++        s.lines+=lines; s.level=1+Math.floor(s.lines/8); s.clock=0;
++        s.event=lines?'line':'lock'; spawn(s);
++        return false;
++    }
++    function blockMove(s,action) {
++        if(s.ended)return;
++        if(action==='left'||action==='right'){
++            const x=s.x+(action==='left'?-1:1);
++            if(fits(s,s.piece,x,s.y))s.x=x;
++        } else if(action==='rotate'){
++            const rotated=s.piece[0].map((_,i)=>s.piece.map(row=>row[i]).reverse());
++            for(const offset of [0,-1,1,-2,2]){
++                if(fits(s,rotated,s.x+offset,s.y)){s.x+=offset;s.piece=rotated;break;}
++            }
++        } else if(action==='down') {
++            if(descend(s))s.score++;
++            s.clock=0;
++        } else if(action==='drop'){
++            while(fits(s,s.piece,s.x,s.y+1)){s.y++;s.score+=2;}
++            descend(s);
++        }
++    }
++    function blockTick(s,dt) {
++        if(s.ended)return;
++        s.clock+=dt;
++        if(s.clock>=Math.max(.1,.74-(s.level-1)*.065)){s.clock=0;descend(s);}
++    }
++    function fleet(s) {
++        s.enemies=[];s.enemyShots=[];s.shots=[];s.direction=1;s.fireTimer=1.4;
++        const rows=Math.min(5,2+Math.floor((s.level-1)/2));
++        for(let row=0;row<rows;row++)for(let col=0;col<7;col++){
++            s.enemies.push({x:70+col*51,y:56+row*38,kind:row%2});
++        }
++    }
++    function ship(random=Math.random) {
++        const s={x:240,y:482,score:0,level:1,lives:3,invincible:1.4,
++            reload:0,ended:false,event:'',random};
++        fleet(s);
++        return s;
++    }
++    function shipTick(s,dt,keys) {
++        if(s.ended)return;
++        const dx=Number(keys.has('right'))-Number(keys.has('left'));
++        const dy=Number(keys.has('down'))-Number(keys.has('up'));
++        const speed=260*dt/(Math.hypot(dx,dy)||1);
++        s.x=Math.max(15,Math.min(465,s.x+dx*speed));
++        s.y=Math.max(225,Math.min(517,s.y+dy*speed));
++        s.invincible=Math.max(0,s.invincible-dt);s.reload-=dt;
++        if(keys.has('fire')&&s.reload<=0){s.shots.push({x:s.x,y:s.y-18});s.reload=.2;s.event='shot';}
++        for(const shot of s.shots)shot.y-=450*dt;
++        const shift=(26+s.level*7)*dt*s.direction;
++        if(s.enemies.some(e=>e.x+shift<18||e.x+shift>462)){
++            s.direction*=-1;
++            for(const e of s.enemies)e.y+=11;
++        } else for(const e of s.enemies)e.x+=shift;
++        for(const shot of s.shots){
++            const i=s.enemies.findIndex(e=>Math.abs(e.x-shot.x)<17&&Math.abs(e.y-shot.y)<13);
++            if(i!==-1){s.enemies.splice(i,1);shot.y=-100;s.score+=100;s.event='hit';}
++        }
++        s.shots=s.shots.filter(shot=>shot.y>-5);
++        if(!s.enemies.length){s.level++;s.score+=250;fleet(s);s.event='wave';return;}
++        s.fireTimer-=dt;
++        if(s.fireTimer<=0){
++            const e=s.enemies[Math.floor(s.random()*s.enemies.length)];
++            s.enemyShots.push({x:e.x,y:e.y+10});
++            s.fireTimer=Math.max(.35,1.25-s.level*.06);
++        }
++        for(const shot of s.enemyShots)shot.y+=(165+s.level*10)*dt;
++        if(!s.invincible && (s.enemyShots.some(b=>Math.abs(s.x-b.x)<14&&Math.abs(s.y-b.y)<16) ||
++            s.enemies.some(e=>Math.abs(s.x-e.x)<20&&Math.abs(s.y-e.y)<18))){
++            s.lives--;s.event='damage';s.invincible=1.8;s.x=240;s.y=482;s.enemyShots=[];
++        }
++        s.enemyShots=s.enemyShots.filter(b=>b.y<545);
++        s.ended=s.lives<=0||s.enemies.some(e=>e.y>=505);
++    }
++    return {matrix,colors,blocks,blockTick,blockMove,fits,ship,shipTick};
++})();
++if(typeof module!=='undefined'&&module.exports)module.exports=LunarArcade;
+diff --git a/assets/js/arcade.js b/assets/js/arcade.js
+new file mode 100644
+index 0000000..86cc4ff
+--- /dev/null
++++ b/assets/js/arcade.js
+@@ -0,0 +1,199 @@
++'use strict';
++(() => {
++    const $=id=>document.getElementById(id);
++    const E=LunarArcade;
++    const ctx=$('display').getContext('2d');
++    const gameNames={snake:'Cobrinha Lunar',blocks:'Blocos da Lua',ship:'Patrulha Estelar'};
++    const help={
++        blocks:'← → para mover, ↑ para girar, ↓ para descer e Espaço para soltar. P pausa.',
++        ship:'Setas ou WASD para pilotar. Segure Espaço para disparar. P pausa.'
++    };
++    const actions={
++        blocks:[['left','←'],['rotate','Girar'],['right','→'],['down','Descer'],['drop','Soltar']],
++        ship:[['left','←'],['up','↑'],['down','↓'],['right','→'],['fire','Disparar']]
++    };
++    const comments={line:'Bela linha! O cristal voltou a brilhar.',hit:'Alvo atingido!',wave:'Céu limpo! Vem outra frota.',damage:'Escudos abalados! Continue pilotando.'};
++    const palettes=['#b7b3ef','#d4a7f4','#f4d7a6','#8adedc'];
++    const stars=Array.from({length:65},(_,i)=>({x:(i*71+i*i*13)%487,y:(i*91+i*i*17)%541,r:i%9===0?2:1}));
++    const shipSprite=['0001000','0002000','0012100','0123210','1123211','1022201','0004000'];
++    const foeSprite=['0100010','0011100','0111110','1101011','0111110','0100010'];
++    let mode=null, phase='menu', state=null,frame=0,previous=0,elapsed=0,poseTime=0,enabled=false,sound;
++    const held=new Set();
++    function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
++    function pixel(c,pattern,x,y,scale,colors){
++        pattern.forEach((row,dy)=>Array.from(row).forEach((v,dx)=>{
++            if(v!=='0')rect(c,Math.round(x+dx*scale),Math.round(y+dy*scale),scale,scale,colors[Number(v)-1]);
++        }));
++    }
++    function block(c,x,y,size,color){
++        rect(c,x+1,y+1,size-2,size-2,color);
++        rect(c,x+2,y+2,size-4,2,'#fff8');rect(c,x+2,y+3,2,size-5,'#fff4');
++        rect(c,x+2,y+size-4,size-4,2,'#251d444d');
++    }
++    function sky(c,width,height,t=0){
++        const gradient=c.createLinearGradient(0,0,width,height);
++        gradient.addColorStop(0,'#171629');gradient.addColorStop(1,'#35233e');
++        c.fillStyle=gradient;c.fillRect(0,0,width,height);
++        for(const s of stars)rect(c,s.x/487*width,(s.y/541*height+t*14)%height,s.r,s.r,palettes[s.x%4]);
++    }
++    function preview(card){
++        const c=card.querySelector('canvas').getContext('2d');
++        sky(c,320,146);
++        if(card.dataset.game==='snake'){
++            [[4,6],[5,6],[6,6],[7,6],[7,5],[7,4],[8,4],[9,4],[10,4]].forEach(([x,y],i)=>block(c,x*17,10+y*15,16,i===8?'#e1f8a0':'#84d89b'));
++            rect(c,226,67,12,12,'#ef92b4');rect(c,231,64,4,4,'#91db95');
++        }else if(card.dataset.game==='blocks'){
++            [[4,1,3],[7,4,1],[1,4,6],[6,6,4],[3,5,2],[9,5,7]].forEach(([x,y,n])=>E.matrix(n).forEach((row,dy)=>row.forEach((v,dx)=>{
++                if(v)block(c,(x+dx)*20,7+(y+dy)*16,16,E.colors[v]);
++            })));
++        }else{
++            [70,130,190,250].forEach((x,i)=>pixel(c,foeSprite,x,30+(i%2)*10,3,['#e89aba']));
++            rect(c,155,77,3,10,'#a0e8ed');pixel(c,shipSprite,141,92,4,['#8bb6e3','#c3eff1','#dbacfa','#f4bc7d']);
++        }
++    }
++    function drawBlocks(){
++        const size=23, ox=66, oy=40;
++        sky(ctx,480,540);rect(ctx,ox-2,oy-2,234,464,'#726588');rect(ctx,ox,oy,230,460,'#131427');
++        for(let y=0;y<20;y++)for(let x=0;x<10;x++){
++            const value=state.board[y][x];
++            if(value)block(ctx,ox+x*size,oy+y*size,size,E.colors[value]);
++            else rect(ctx,ox+x*size,oy+y*size,1,1,'#57506a');
++        }
++        let floor=state.y;
++        while(E.fits(state,state.piece,state.x,floor+1))floor++;
++        state.piece.forEach((row,y)=>row.forEach((v,x)=>{
++            if(!v)return;
++            ctx.strokeStyle='#a790bd';ctx.strokeRect(ox+(state.x+x)*size+2,oy+(floor+y)*size+2,size-4,size-4);
++            block(ctx,ox+(state.x+x)*size,oy+(state.y+y)*size,size,E.colors[v]);
++        }));
++        ctx.fillStyle='#ddc6e9';ctx.font='16px sans-serif';ctx.fillText('Próxima',328,69);
++        E.matrix(state.next).forEach((row,y)=>row.forEach((v,x)=>{if(v)block(ctx,326+x*21,86+y*21,21,E.colors[v]);}));
++    }
++    function drawShip(){
++        sky(ctx,480,540,elapsed);
++        for(const e of state.enemies)pixel(ctx,foeSprite,e.x-14,e.y-12,4,[e.kind?'#8fcae8':'#ef9eb3']);
++        for(const shot of state.shots)rect(ctx,shot.x-2,shot.y-6,4,14,'#b8f6f4');
++        for(const shot of state.enemyShots)rect(ctx,shot.x-3,shot.y-4,6,8,'#ffbe7d');
++        if(!state.invincible||Math.floor(elapsed*12)%2===0)pixel(ctx,shipSprite,state.x-14,state.y-14,4,['#8bb6e3','#c3eff1','#dbacfa','#f4bc7d']);
++    }
++    function best(){
++        try{return Number(localStorage.getItem('charisma.arcade.'+mode))||0;}catch{return 0;}
++    }
++    function soundEffect(event){
++        if(!enabled||!sound||sound.state!=='running')return;
++        const notes={shot:[540,.07],line:[720,.22],lock:[165,.06],hit:[225,.13],damage:[95,.25],wave:[825,.26]};
++        if(!notes[event])return;
++        const [hz,len]=notes[event],osc=sound.createOscillator(),gain=sound.createGain(),t=sound.currentTime;
++        osc.type=mode==='blocks'?'triangle':'sawtooth';osc.frequency.setValueAtTime(hz,t);
++        osc.frequency.exponentialRampToValueAtTime(Math.max(35,hz*(event==='line'||event==='wave'?1.8:.48)),t+len);
++        gain.gain.setValueAtTime(.04,t);gain.gain.exponentialRampToValueAtTime(.0001,t+len);
++        osc.connect(gain);gain.connect(sound.destination);osc.start(t);osc.stop(t+len);
++    }
++    function feedback(){
++        const event=state.event;state.event='';
++        if(!event)return;
++        soundEffect(event);
++        if(comments[event]){
++            $('comment').textContent=comments[event];
++            $('companion').dataset.pose=event==='damage'?'guard':'cast';poseTime=elapsed+.65;
++        }
++    }
++    function hud(){
++        $('score').textContent=state.score;$('stage').textContent=state.level;
++        $('extra').textContent=mode==='blocks'?state.lines:state.lives;
++    }
++    function overlay(title,copy,action){
++        $('veil').hidden=false;$('phase-name').textContent=title;$('phase-copy').textContent=copy;
++        $('play').textContent=action;$('pause').disabled=true;$('play').focus();
++    }
++    function stop(){cancelAnimationFrame(frame);held.clear();}
++    function pause(){
++        if(phase!=='running')return;
++        phase='paused';stop();overlay('Pausa','Retome a partida quando quiser.','Continuar');
++    }
++    function loop(now){
++        if(phase!=='running')return;
++        const dt=Math.min((now-previous)/1000,.05);previous=now;elapsed+=dt;
++        if(mode==='blocks')E.blockTick(state,dt);else E.shipTick(state,dt,held);
++        feedback();hud();
++        if(elapsed>=poseTime)$('companion').dataset.pose='';
++        if(mode==='blocks')drawBlocks();else drawShip();
++        if(state.ended){
++            phase='ended';stop();const record=Math.max(best(),state.score);
++            try{localStorage.setItem('charisma.arcade.'+mode,record);}catch{}
++            $('best').textContent=record;overlay('Fim de partida',state.score+' pontos','Jogar de novo');return;
++        }
++        frame=requestAnimationFrame(loop);
++    }
++    function setup(){
++        state=mode==='blocks'?E.blocks():E.ship();
++        elapsed=0;poseTime=0;$('companion').dataset.pose='';
++        $('comment').textContent=mode==='blocks'?'Vou acompanhar seus encaixes.':'Protejo sua retaguarda, piloto!';
++        hud();$('best').textContent=best();
++        if(mode==='blocks')drawBlocks();else drawShip();
++    }
++    function play(){
++        if(phase==='ended')setup();
++        phase='running';$('veil').hidden=true;$('pause').disabled=false;previous=performance.now();
++        frame=requestAnimationFrame(loop);
++    }
++    function controls(){
++        $('controls').replaceChildren();
++        for(const [action,label] of actions[mode]){
++            const b=document.createElement('button');b.textContent=label;
++            b.setAttribute('aria-label',({left:'Esquerda',right:'Direita',up:'Subir',down:'Descer'})[action]||label);
++            if(mode==='blocks')b.onclick=()=>{if(phase==='running')E.blockMove(state,action);};
++            else{
++                b.onpointerdown=e=>{if(phase==='running'){b.setPointerCapture(e.pointerId);held.add(action);}};
++                b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(action);
++            }
++            $('controls').append(b);
++        }
++    }
++    function open(game){
++        mode=game;phase='ready';$('hub').hidden=true;$('session').hidden=false;
++        $('game-name').textContent=gameNames[mode];$('snake-host').hidden=game!=='snake';
++        $('cabinet').hidden=game==='snake';$('mute').hidden=game==='snake';
++        if(game==='snake'){
++            const iframe=document.createElement('iframe');iframe.title='Cobrinha Lunar e Clássica';
++            if(window.lunarSnakeDocument)iframe.srcdoc=window.lunarSnakeDocument;
++            else iframe.src='assets/html/index.html?arcade=1';
++            $('snake-host').replaceChildren(iframe);return;
++        }
++        $('stage-label').textContent=mode==='blocks'?'Nível':'Onda';
++        $('extra-label').textContent=mode==='blocks'?'Linhas':'Vidas';
++        $('help').textContent=help[mode];controls();setup();
++        overlay(gameNames[mode],mode==='blocks'?'Complete linhas horizontais para avançar.':'Destrua a frota antes que ela alcance a base.','Começar');
++    }
++    function home(){
++        const current=mode;stop();mode=null;phase='menu';$('session').hidden=true;$('hub').hidden=false;
++        $('snake-host').replaceChildren();document.querySelector('[data-game="'+current+'"]').focus();
++    }
++    for(const c of document.querySelectorAll('[data-game]')){preview(c);c.onclick=()=>open(c.dataset.game);}
++    $('home').onclick=home;$('play').onclick=play;$('pause').onclick=pause;
++    $('mute').onclick=async()=>{
++        if(!enabled){
++            try{sound??=new (window.AudioContext||window.webkitAudioContext)();await sound.resume();}catch{return;}
++        }
++        enabled=!enabled;$('mute').setAttribute('aria-pressed',String(enabled));
++        $('mute').textContent=enabled?'Silenciar':'Ativar som';if(enabled)soundEffect('line');
++    };
++    const keyMap={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down',' ':'fire'};
++    window.addEventListener('keydown',event=>{
++        if(!mode||mode==='snake'||event.ctrlKey||event.altKey||event.metaKey)return;
++        if(event.key==='Escape'||event.key.toLowerCase()==='p'){
++            if(event.repeat)return;
++            if(phase==='running')pause();else if(phase==='paused')play();return;
++        }
++        if(phase!=='running')return;
++        const action=keyMap[event.key]||keyMap[event.key.toLowerCase()];if(!action)return;
++        event.preventDefault();
++        if(mode==='blocks'){
++            if(action==='fire'&&event.repeat)return;
++            E.blockMove(state,action==='up'?'rotate':action==='fire'?'drop':action);
++        }else held.add(action);
++    });
++    window.addEventListener('keyup',e=>held.delete(keyMap[e.key]||keyMap[e.key.toLowerCase()]));
++    window.addEventListener('blur',pause);
++    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
++})();
+diff --git a/assets/js/index.js b/assets/js/index.js
+index 5087706..7e2f10a 100644
+--- a/assets/js/index.js
++++ b/assets/js/index.js
+@@ -1,6 +1,9 @@
+ (function () {
+     'use strict';
+ 
++    const homeLink = document.querySelector('[data-site-link]');
++    if (homeLink && window !== window.top) homeLink.hidden = true;
++
+     const arena = document.getElementById('stage');
+     if (!arena) return;
+     const $ = (id) => document.getElementById(id);
+diff --git a/assets/js/snake-engine.js b/assets/js/snake-engine.js
+index 7652ba7..e486926 100644
+--- a/assets/js/snake-engine.js
++++ b/assets/js/snake-engine.js
+@@ -55,7 +55,7 @@
+     }
+ 
+     function create(mode = 'lunar', random = Math.random) {
+-        const [cols, rows] = mode === 'classic' ? [65, 36] : [38, 24];
++        const [cols, rows] = mode === 'classic' ? [86, 48] : [60, 36];
+         const x = Math.floor(cols / 2);
+         const y = Math.floor(rows / 2) - 2;
+         const state = {
+diff --git a/index.html b/index.html
+index 7efa25f..fb30418 100644
+--- a/index.html
++++ b/index.html
+@@ -1,70 +1,29 @@
+-<!DOCTYPE html>
++<!doctype html>
+ <html lang="pt-BR">
+-
+ <head>
+-    <meta name="description" content="Jogo da cobrinha Snake, voltada pra relembra os velhos tempos">
+-    <meta name="keywords"
+-        content="#JogoCobrinha, Jogo da Cobrinha, Snake game, Snake, jogos Antigos, jogo cobrinha do celular nokia, snakeshow, New Wave Sistemas Digital">
+-    <meta name="author" content="Evandro Andrade CEO da  New Wave Sistemas Digital">
+-    <meta name="google-site-verification" content="V7lFV1_cimOzZiI_cU-CgiO9NIZcsCpElr_7h-J92qM" />
+-    <meta charset="UTF-8">
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+-    <title>Jogo da Cobrinha--Game Snake</title>
+-    <link rel="stylesheet" href="assets/css/index.css">
+-    <link rel="stylesheet" href="assets/css/home.css">
+-    <link rel="stylesheet" href="assets/css/celulares.css">
+-    <!-- 
+-    Referencie seu CSS aqui -->
+-
+-
++  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++  <meta name="theme-color" content="#131023"><title>Arcade Lunar · Charisma</title>
++  <link rel="stylesheet" href="assets/css/arcade.css">
+ </head>
+-
+ <body>
+-    <div class="container">
+-        <h1> Seja bem-vindo ao Jogo Snake!</h1>
+-
+-        <h2> Jogo feito por Evandro</h2>
+-        <h3>Escolha entre o modo clássico e os poderes lunares.</h3>
+-
+-        <button onclick="startGame()">Iniciar Jogo</button>
+-        <br>
++  <main id="hub">
++    <header><div class="brand"><b>☾</b> CHARISMA</div><span class="mark">ARCADE LUNAR</span></header>
++    <section class="intro"><div><h1>Arcade <i>Lunar</i></h1><p>Escolha seu jogo</p></div><div class="moon-stage" aria-hidden="true"><div class="pet idle"></div></div></section>
++    <section class="cards" aria-label="Jogos">
++      <button data-game="snake"><canvas width="320" height="146" aria-hidden="true"></canvas><span><strong>Cobrinha Lunar</strong><small>Clássico e Lunar</small></span></button>
++      <button data-game="blocks"><canvas width="320" height="146" aria-hidden="true"></canvas><span><strong>Blocos da Lua</strong><small>Encaixe as peças e complete linhas</small></span></button>
++      <button data-game="ship"><canvas width="320" height="146" aria-hidden="true"></canvas><span><strong>Patrulha Estelar</strong><small>Pilote a nave e enfrente as frotas</small></span></button>
++    </section>
++  </main>
++  <section id="session" hidden>
++    <div class="toolbar"><button id="home">‹ Escolher jogo</button><h2 id="game-name"></h2><button id="mute" aria-pressed="false">Ativar som</button></div>
++    <div id="snake-host" hidden></div>
++    <div id="cabinet" hidden>
++      <div id="playfield"><canvas id="display" width="480" height="540" aria-label="Tabuleiro"></canvas><div id="veil"><div><h2 id="phase-name">Pronto?</h2><p id="phase-copy"></p><button id="play">Começar</button></div></div></div>
++      <aside><div class="pet" id="companion" aria-label="Charisma" role="img"></div><h3>Charisma</h3><p id="comment" role="status"></p><dl><div><dt>Pontos</dt><dd id="score">0</dd></div><div><dt id="stage-label">Fase</dt><dd id="stage">1</dd></div><div><dt id="extra-label"></dt><dd id="extra">0</dd></div><div><dt>Recorde</dt><dd id="best">0</dd></div></dl><button id="pause">Pausar</button><p id="help"></p></aside>
++      <div class="touch" id="controls" aria-label="Controles de toque"></div>
+     </div>
+-
+-
+-    <div class="background-image"></div>
+-
+-    <div class id="game-over-screen" style="display: none;">
+-        <button id="restart-button">Reiniciar Jogo</button>
+-        <button id="back-to-home-button">Voltar para Página Principal</button>
+-        <button onclick="reiniciarJogo()">Jogar novamente</button>
+-    </div>
+-
+-    <audio id="menuHome" src="assets/audio/som_menu.mp3" autoplay loop></audio>
+-    </div>
+-
+-
+-
+-    <footer>
+-        <p>&copy; 2024. Evandro Andrade, Todo direito Reservado! .</p>
+-        <ul>
+-            <li><a href="#sobre">Sobre nós</a></li>
+-            <li><a href="#contato">Contato</a></li>
+-            <li><a href="#privacidade">Política de Privacidade</a></li>
+-        </ul>
+-    </footer>
+-
+-</body>
+-<script defer>
+-    function startGame() {
+-        window.location.href = 'assets/html/index.html'; // Altere para o nome do arquivo do seu jogo
+-
+-    }
+-</script>
+-<script defer>
+-    function reiniciarJogo() {
+-        window.location.href = 'assets/html/index.html'; // Altere para o nome do arquivo do seu jogo
+-
+-    }
+-</script>
+-
+-</html>
++  </section>
++  <script src="assets/js/arcade-engine.js" defer></script>
++  <script src="assets/js/arcade.js" defer></script>
++</body></html>
+diff --git a/scripts/export-arcade.py b/scripts/export-arcade.py
+new file mode 100644
+index 0000000..19e63ba
+--- /dev/null
++++ b/scripts/export-arcade.py
+@@ -0,0 +1,27 @@
++"""Generate a self-contained, offline edition of all three arcade games."""
++from base64 import b64encode
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++
++root = Path(__file__).resolve().parents[1]
++with tempfile.TemporaryDirectory() as temporary:
++    snake = Path(temporary) / "cobrinha.html"
++    subprocess.run([sys.executable, str(root / "scripts/export-offline.py"), str(snake)], check=True)
++    embedded_snake = json.dumps(snake.read_text(encoding="utf-8"), ensure_ascii=True).replace("<", r"\u003c")
++
++html = (root / "index.html").read_text(encoding="utf-8")
++css = (root / "assets/css/arcade.css").read_text(encoding="utf-8")
++portrait = b64encode((root / "assets/image/charisma-lunar.webp").read_bytes()).decode()
++css = css.replace("../image/charisma-lunar.webp", f"data:image/webp;base64,{portrait}")
++html = html.replace('<link rel="stylesheet" href="assets/css/arcade.css">', f"<style>{css}</style>")
++for file in ("arcade-engine.js", "arcade.js"):
++    source = (root / "assets/js" / file).read_text(encoding="utf-8")
++    if file == "arcade.js":
++        source = f"window.lunarSnakeDocument = {embedded_snake};\n{source}"
++    html = html.replace(f'<script src="assets/js/{file}" defer></script>', f"<script>{source}</script>")
++
++destination = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "Charisma-Arcade.html"
++destination.write_text(html, encoding="utf-8")
