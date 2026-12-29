@@ -2,18 +2,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#131023"><title>Arcade Lunar · Charisma</title>
+  <meta name="theme-color" content="#131023"><meta name="description" content="Jogue Cobrinha Lunar, Blocos da Lua e Patrulha Estelar no navegador, com teclado ou toque."><title>Arcade Lunar · Charisma</title>
   <link rel="stylesheet" href="assets/css/arcade.css">
 </head>
 <body>
   <main id="hub">
     <header><div class="brand"><b>☾</b> CHARISMA</div><span class="mark">ARCADE LUNAR</span></header>
-    <section class="intro"><div><h1>Arcade <i>Lunar</i></h1><p>Escolha seu jogo</p></div><div class="moon-stage" aria-hidden="true"><div class="pet idle"></div></div></section>
+    <section class="intro"><div><h1>Arcade <i>Lunar</i></h1><p>Escolha uma missão</p></div><div class="moon-stage" aria-hidden="true"><div class="pet idle"></div></div></section>
     <section class="cards" aria-label="Jogos">
-      <button data-game="snake"><canvas width="320" height="146" aria-hidden="true"></canvas><span><strong>Cobrinha Lunar</strong><small>Clássico e Lunar</small></span></button>
-      <button data-game="blocks"><canvas width="320" height="146" aria-hidden="true"></canvas><span><strong>Blocos da Lua</strong><small>Encaixe as peças e complete linhas</small></span></button>
-      <button data-game="ship"><canvas width="320" height="146" aria-hidden="true"></canvas><span><strong>Patrulha Estelar</strong><small>Pilote a nave e enfrente as frotas</small></span></button>
+      <button data-game="snake"><canvas width="320" height="146" aria-hidden="true"></canvas><span><em>01 &nbsp; / &nbsp; REFLEXO</em><strong>Cobrinha Lunar</strong><small>Escolha o modo Clássico ou Lunar</small><b class="cta">Jogar <i aria-hidden="true">↗</i></b></span></button>
+      <button data-game="blocks"><canvas width="320" height="146" aria-hidden="true"></canvas><span><em>02 &nbsp; / &nbsp; ESTRATÉGIA</em><strong>Blocos da Lua</strong><small>Encaixe as peças e complete linhas</small><b class="cta">Jogar <i aria-hidden="true">↗</i></b></span></button>
+      <button data-game="ship"><canvas width="320" height="146" aria-hidden="true"></canvas><span><em>03 &nbsp; / &nbsp; AÇÃO</em><strong>Patrulha Estelar</strong><small>Pilote a nave e enfrente as frotas</small><b class="cta">Jogar <i aria-hidden="true">↗</i></b></span></button>
     </section>
+    <div class="guide"><span>Teclado ou toque</span><span>Use <kbd>Tab</kbd> para escolher e <kbd>Enter</kbd> para abrir</span></div>
   </main>
   <section id="session" hidden>
     <div class="toolbar"><button id="home">‹ Escolher jogo</button><h2 id="game-name"></h2><button id="mute" aria-pressed="false">Ativar som</button></div>
