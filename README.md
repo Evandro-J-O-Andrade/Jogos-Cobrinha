@@ -2,7 +2,7 @@
 
 Três jogos de navegador em JavaScript e Canvas. O menu abre cada jogo na mesma página e devolve o foco ao cartão selecionado quando você volta.
 
-[Site do projeto](https://snakeshow.netlify.app/) · [Baixar o código](https://github.com/Evandro-J-O-Andrade/Jogos-Cobrinha/archive/refs/heads/main.zip)
+[Jogar Arcade Lunar](https://snackeplus.netlify.app/) · [Baixar o código](https://github.com/Evandro-J-O-Andrade/Jogos-Cobrinha/archive/refs/heads/main.zip)
 
 | Jogo | Objetivo | Controles |
 | --- | --- | --- |
